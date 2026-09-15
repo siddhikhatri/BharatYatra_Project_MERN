@@ -20,7 +20,7 @@ const ReviewData = require("./models/ReviewData");
 // const WishlistData = require('./models/WishlistData');
 
 app.use(express.static('public')) //used for images 
-app.use(express.json()) //used for 
+app.use(express.json()) //used
 app.use(express.urlencoded({ extended: true }))    //used for post method
 app.use(cors())
 app.use(fileupload())//used for fileupload
@@ -32,6 +32,14 @@ app.set('view engine', 'ejs')
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("Connection Established."))
   .catch((err) => console.log("Erron in Connection"))
+
+
+
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 
 const authMiddleware = (req, res, next) => {
@@ -145,37 +153,28 @@ app.post("/admin/changePassword", async (req, res) => {
   try {
 
     const { email, oldPassword, newPassword } = req.body;
-
     if (!email || !oldPassword || !newPassword) {
       return res.json({ message: "All Fields are Required" });
     }
 
     const admin = await AdminData.findOne({ email });
-
     if (!admin) {
       return res.json({ message: "Admin not Found" });
     }
 
     const isMatch = await bcrypt.compare(oldPassword, admin.password);
-
     if (!isMatch) {
       return res.json({ message: "Current Password is Incorrect" });
     }
 
     //  HASH NEW PASSWORD
     const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-
     admin.password = hashedNewPassword;
-
     await admin.save();
-
-    // admin.password = newPassword;
-
-    // await admin.save();
-
     res.json({ message: "Password Updated Successfully" });
 
-  } catch (error) {
+  } 
+  catch (error) {
 
     console.log(error);
     res.json({ message: "Server Error" });
@@ -448,8 +447,6 @@ app.post('/addUserData', async (req, res) => {
     if (existingUser) {
       return res.json({ flag: 0, msg: "Email already exists" });
     }
-
-
     //  HASH PASSWORD
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -460,8 +457,6 @@ app.post('/addUserData', async (req, res) => {
       password: hashedPassword,
       phone
     });
-
-
     //  Mail Transporter (same as yours)
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
@@ -472,7 +467,6 @@ app.post('/addUserData', async (req, res) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-
     //  Send Welcome Email
     const mailOptions = {
       from: `"Bharat Yatra" <${process.env.EMAIL_FROM}>`,
@@ -481,28 +475,23 @@ app.post('/addUserData', async (req, res) => {
       html: `
         <div style="font-family: Arial; padding: 20px;">
           <h2 style="color:#2c3e50;">Welcome to BharatYatra, ${newUser.name}! 🎉</h2>
-          
+        
           <p style="font-size:16px;">
             Thank you for joining <b>BharatYatra</b> – your gateway to unforgettable travel experiences across India 🇮🇳
           </p>
-
           <p>
             We're excited to help you explore amazing destinations, discover curated packages, and plan your perfect journey.
           </p>
-
           <hr/>
-
           <h3>✨ What you can do now:</h3>
           <ul>
             <li>Browse travel packages</li>
             <li>Save your favorite trips ❤️</li>
             <li>Book your next adventure</li>
           </ul>
-
           <p style="margin-top:20px;">
             If you have any questions, feel free to reply to this email. We're here to help!
           </p>
-
           <p style="margin-top:30px;">
             Regards,<br/>
             <b>BharatYatra Team</b>
@@ -1030,63 +1019,6 @@ app.get("/packages/:id", async (req, res) => {
   }
 });
 
-//addpackagemodal addpackagedetailsdynamic
-// app.post('/addPackageDetailsDynamic', async (req, res) => {
-//   try {
-
-//     let imageName = "";
-//     let imagesArray = [];
-
-//     // SINGLE IMAGE
-//     if (req.files && req.files.image) {
-//       const image = req.files.image;
-//       imageName = image.name;
-//       await image.mv("public/Images/" + imageName);
-//     }
-
-//     // MULTIPLE IMAGES (GALLERY)
-//     if (req.files && req.files.images) {
-//       const images = Array.isArray(req.files.images)
-//         ? req.files.images
-//         : [req.files.images];
-
-//       for (let img of images) {
-//         const fileName = Date.now() + "_" + img.name;
-//         await img.mv("public/Images/" + fileName);
-//         imagesArray.push(fileName);
-//       }
-//     }
-
-//     const newPackage = new PackageData({
-//       ...req.body,
-//       image: imageName,
-//       images: imagesArray, // ✅ IMPORTANT
-//       tags: JSON.parse(req.body.tags),
-//       themes: JSON.parse(req.body.themes),
-//       bestSeason: JSON.parse(req.body.bestSeason),
-//       highlights: JSON.parse(req.body.highlights),
-//       included: JSON.parse(req.body.included),
-//       excluded: JSON.parse(req.body.excluded),
-//       itinerary: JSON.parse(req.body.itinerary),
-//     });
-
-//     await newPackage.save();
-
-//     res.status(201).json({
-//       flag: 1,
-//       msg: "Package Added Successfully",
-//       data: newPackage
-//     });
-
-//   } catch (err) {
-//     console.log(err);
-//     res.status(500).json({
-//       flag: 0,
-//       msg: "Package Not Added Successfully."
-//     });
-//   }
-// });
-
 //Package Added Dynamically admin adds
 app.post('/addPackageDetailsDynamic', async (req, res) => {
   try {
@@ -1238,78 +1170,6 @@ app.post('/bookDeparture/:packageId/:departureId', async (req, res) => {
   }
 });
 
-
-
-
-
-
-//update from addpackagemodal by admin
-// app.put("/updatePackage/:id", async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     let updateData = { ...req.body };
-
-//     // SINGLE IMAGE
-//     if (req.files && req.files.image) {
-//       const image = req.files.image;
-//       const fileName = Date.now() + "_" + image.name;
-
-//       await image.mv("public/Images/" + fileName);
-//       updateData.image = fileName;
-//     }
-
-//     // MULTIPLE IMAGES
-//     if (req.files && req.files.images) {
-//       const images = Array.isArray(req.files.images)
-//         ? req.files.images
-//         : [req.files.images];
-
-//       let imagesArray = [];
-
-//       for (let img of images) {
-//         const fileName = Date.now() + "_" + img.name;
-//         await img.mv("public/Images/" + fileName);
-//         imagesArray.push(fileName);
-//       }
-
-//       updateData.images = imagesArray;
-//     } else if (req.body.existingImages) {
-//       updateData.images = JSON.parse(req.body.existingImages);
-//     }
-
-//     // Parse JSON fields
-//     updateData.tags = JSON.parse(req.body.tags || "[]");
-//     updateData.themes = JSON.parse(req.body.themes || "[]");
-//     updateData.bestSeason = JSON.parse(req.body.bestSeason || "[]");
-//     updateData.highlights = JSON.parse(req.body.highlights || "[]");
-//     updateData.included = JSON.parse(req.body.included || "[]");
-//     updateData.excluded = JSON.parse(req.body.excluded || "[]");
-//     updateData.itinerary = JSON.parse(req.body.itinerary || "[]");
-
-//     const updatedPackage = await PackageData.findByIdAndUpdate(
-//       id,
-//       updateData,
-//       { new: true }
-//     );
-
-//     res.json({
-//       flag: 1,
-//       msg: "Package Updated Successfully",
-//       data: updatedPackage
-//     });
-
-//   } catch (err) {
-//     console.log(err);
-//     res.status(500).json({
-//       flag: 0,
-//       msg: "Update Failed"
-//     });
-//   }
-// });
-
-
-
 //enquiry form static
 app.get('/addEnquiryStatic', (req, res) => {
   var edata = {
@@ -1369,39 +1229,6 @@ app.get('/getPackageEnquiries', (req, res) => {
       console.log("Error", err)
     })
 })
-
-
-//Booking Data API
-// app.post('/addBookingDetails', authMiddleware, async (req, res) => {
-//   try {
-//     const booking = await BookingData.create(req.body)
-//     res.send({
-//       flag: 1,
-//       msg: "Booking Successful",
-//       bookingId: booking._id
-//     })
-//   }
-//   catch (err) {
-//     res.send({
-//       flag: 0,
-//       msg: "Boooking Failed"
-//     })
-//   }
-// })
-
-// app.post('/addBookingDetails', authMiddleware, async (req, res) => {
-//   try {
-//     const booking = await BookingData.create(req.body);
-//     res.send({
-//       flag: 1,
-//       msg: 'Booking Successful',
-//       bookingId: booking._id,
-//     });
-//   } catch (err) {
-//     console.error(err);
-//     res.send({ flag: 0, msg: 'Booking Failed' });
-//   }
-// });
 
 app.post('/addBookingDetails', authMiddleware, async (req, res) => {
   try {
@@ -1482,7 +1309,7 @@ app.post('/addBookingDetails', authMiddleware, async (req, res) => {
             <p>Your booking for <b>${packageName || 'your trip'}</b> has been successfully confirmed.</p>
 
             <div style="background:#f9fafb; padding:15px; border-radius:10px; margin:15px 0;">
-              <p><b>Booking ID:</b> ${booking._id}</p>
+              <p><b>Booking ID:</b> ${booking.bookingId}</p>
               <p><b>Destination:</b> ${location || 'N/A'}</p>
               <p><b>Travelers:</b> ${travelers.length}</p>
               <p><b>Departure:</b> ${departureDate ? new Date(departureDate).toDateString() : 'N/A'}</p>
@@ -1530,17 +1357,6 @@ app.get('/getBookings', async (req, res) => {
   }
 });
 
-//claude
-// app.get('/getBookings', authMiddleware, async (req, res) => {
-//   try {
-//     const { email } = req.query;
-//     const bookings  = await BookingData.find({ userEmail: email }).populate("packageId").sort({ bookingDate: -1 });
-//     res.send({ flag: 1, data: bookings });
-//   } catch (err) {
-//     console.error(err);
-//     res.send({ flag: 0, msg: 'Failed to fetch bookings.' });
-//   }
-// });
 
 //mail goes when admin updates the status from adminpanel bookings
 app.put('/updateBookingStatus/:id', async (req, res) => {
@@ -1837,7 +1653,6 @@ app.get("/admin/reviews", async (req, res) => {
 
 });
 
-
 //admin can delete reviews
 app.delete("/deleteReview/:id", async (req, res) => {
   try {
@@ -1862,10 +1677,6 @@ app.delete("/deleteReview/:id", async (req, res) => {
     });
   }
 });
-
-
-
-
 
 const WishlistData = require('./models/WishlistData');
 //user wishlist store in db
@@ -1938,6 +1749,8 @@ app.delete("/wishlist/remove", async (req, res) => {
 
 
 
-app.listen(port, () => {
-  console.log(`App Listning on ${port}`)
-})
+// app.listen(port, () => {
+//   console.log(`App Listning on ${port}`)
+// })
+
+// const PORT = process.env.PORT || 3000;
