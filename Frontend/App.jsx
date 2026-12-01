@@ -17,7 +17,7 @@ import Reviews from './pages/Reviews';
 import EditProfile from './pages/EditProfile';
 import BookingInvoice from '/src/components/BookingInvoice';
 import BookingDetails from './pages/BookingDetails';
-// import PackageDetails from './pages/PackageDetails';
+
 
 function Layout(){
   const location = useLocation();
@@ -50,27 +50,16 @@ function Layout(){
   );
 }
 
-
-
-
-
-
-
-
 function App() {
   const { authModal, closeAuthModal } = useAuth();
-
   return (
     <Router>
-
       <Layout />
-
       <AuthModal
         isOpen={authModal.isOpen}
         onClose={closeAuthModal}
         initialTab={authModal.tab}
       />
-
     </Router>
   );
 }

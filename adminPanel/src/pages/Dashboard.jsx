@@ -141,13 +141,7 @@ export default function Dashboard() {
       color: "bg-blue-500",
       onClick: () => navigate("/admin/users"),
     },
-    // {
-    //   title: "Revenue",
-    //   value: `₹${dashboardStats.revenue}L`,
-    //   growth: dashboardStats.revenueGrowth,
-    //   icon: DollarSign,
-    //   color: "bg-purple-500",
-    // },
+
   ];
 
 

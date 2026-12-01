@@ -8,19 +8,7 @@ import ContactUs from './ContactUs';
 import TestimonialsSection from '/src/components/TestimonialsSection';
 import axios from 'axios';
 
-
-// const carouselDestinations = [
-//   { id: 1, name: "Kashmir", image: "/kashmir.jpeg", icon: Mountain },
-//   { id: 2, name: "Goa", image: "/goa.jpeg", icon: Palmtree },
-//   { id: 3, name: "Rajasthan", image: "/rajasthan.jpeg", icon: Landmark },
-// ];
-
-
-
-
 export default function Home() {
-  // const [currentIndex, setCurrentIndex] = useState(0);
-
   const [statsData, setStatsData] = useState({
       totalPackages: 0,
       totalUsers: 0,
@@ -30,12 +18,6 @@ export default function Home() {
   const intervalRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
-  //const [statsData, setStatsData] = useState(null);
-
-  
-
-  
-  
 
   useEffect(() => {
       const fetchStats = async () => {
@@ -59,7 +41,6 @@ export default function Home() {
     { number: '4.9', label: 'Customer Rating', icon: Star },
   ];
 
-  
 
   //for about us page scroll on home page
   useEffect(() => {
@@ -80,8 +61,6 @@ export default function Home() {
     }
   }, [location]);
 
-
-
   // Carousel Destinations Data
   const carouselDestinations = [
     { id: 1, name: "Gujarat", image: "/Gujarats.jpeg", icon: Landmark },
@@ -91,16 +70,11 @@ export default function Home() {
     { id: 5, name: "Rajasthan", image: "/rajasthsn.jpeg", icon: Landmark },
     { id: 6, name: "Sikkim", image: "/sikkim.jpeg", icon: Mountain },
   ];
-
-
   const infiniteDestinations = [
     ...carouselDestinations,
     ...carouselDestinations,
     ...carouselDestinations,
   ];
-
-
-
 
   // Get visible carousel items (4 items at a time)
   const getVisibleItems = () => {
@@ -110,7 +84,6 @@ export default function Home() {
     }
     return items;
   };
-
 
   const scroll = (direction) => {
     if (!carouselRef.current) return;
@@ -123,8 +96,6 @@ export default function Home() {
       behavior: "smooth",
     });
   };
-
-
 
   useEffect(() => {
     const el = carouselRef.current;
@@ -174,13 +145,6 @@ export default function Home() {
       clearInterval(intervalRef.current);
     }
   };
-
-
-
-
-
-
-
 
   return (
     <div>
@@ -291,9 +255,6 @@ export default function Home() {
         </motion.div>
       </section>
 
-
-
-
       {/* Top Destinations Carousel Section */}
       <section className="py-20 bg-gray-50 px-4">
         <div className="max-w-7xl mx-auto">
@@ -389,9 +350,6 @@ export default function Home() {
 
       {/* Travel by Theme */}
       <ThemesSection />
-
-
-
 
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-blue-500 to-blue-600 px-4">

@@ -4,7 +4,6 @@ import { Search, Trash2, Star, MessageSquare } from "lucide-react";
 import axios from "axios";
 
 export default function UserReviews() {
-
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -46,77 +45,55 @@ export default function UserReviews() {
 
   return (
     <div className="space-y-6">
-
       {/* Header */}
       <div>
         <h1 className="flex items-center gap-3 text-2xl font-bold text-black">
-          <Star className="w-6 h-6 text-cyan-600" />
-          User Reviews
-        </h1>
+          <Star className="w-6 h-6 text-cyan-600" /> User Reviews</h1>
         <p className="text-black">Total {reviews.length} Reviews</p>
       </div>
-
       {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400"/>
-        <input
-          type="text"
-          placeholder="Search by user or package..."
-          value={searchTerm}
-          onChange={(e)=>setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border rounded-lg"
-        />
+        <input type="text" placeholder="Search by user or package..." value={searchTerm}
+          onChange={(e)=>setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2 border rounded-lg"/>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-xl border shadow-lg overflow-hidden">
-
         <table className="w-full">
-
           <thead className="bg-gray-50 border-b">
-            <tr>
-              <th className="px-6 py-4 text-left">User</th>
+            <tr><th className="px-6 py-4 text-left">User</th>
               <th className="px-6 py-4 text-left">Package</th>
               <th className="px-6 py-4 text-left">Rating</th>
               <th className="px-6 py-4 text-left">Review</th>
               <th className="px-6 py-4 text-left">Action</th>
-            </tr>
-          </thead>
+            </tr></thead>
 
           <tbody>
-
             {filteredReviews.map((rev,index)=>(
               <motion.tr
                 key={rev._id}
                 initial={{opacity:0,y:10}}
                 animate={{opacity:1,y:0}}
                 transition={{delay:index*0.05}}
-                className="border-b"
-              >
+                className="border-b">
 
                 {/* User */}
-                <td className="px-6 py-4 font-medium text-gray-900">
-                  {rev.userName}
-                </td>
+                <td className="px-6 py-4 font-medium text-gray-900">{rev.userName}</td>
 
                 {/* Package */}
-                <td className="px-6 py-4 font-medium text-gray-900">
-                  {rev.packageId?.name || "Package Deleted"}
-                </td>
+                <td className="px-6 py-4 font-medium text-gray-900"> 
+                  {rev.packageId?.name || "Package Deleted"} </td>
 
                 {/* Rating */}
                 <td className="px-6 py-4">
                   <div className="flex gap-1">
                     {[1,2,3,4,5].map((star)=>(
-                      <Star
-                        key={star}
-                        size={18}
+                      <Star key={star} size={18}
                         className={
                           star <= rev.rating
                           ? "text-yellow-400 fill-yellow-400"
-                          : "text-gray-300"
-                        }
-                      />
+                          : "text-gray-300"} />
                     ))}
                   </div>
                 </td>
@@ -130,21 +107,15 @@ export default function UserReviews() {
                 <td className="px-6 py-4">
                   <button
                     onClick={()=>deleteReview(rev._id)}
-                    className="text-red-500 hover:text-red-700"
-                  >
+                    className="text-red-500 hover:text-red-700">
                     <Trash2 size={18}/>
                   </button>
                 </td>
-
               </motion.tr>
             ))}
-
           </tbody>
-
         </table>
-
       </div>
-
     </div>
   );
 }

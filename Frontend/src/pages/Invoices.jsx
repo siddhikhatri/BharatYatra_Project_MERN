@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useActionData, useLocation, useNavigate } from "react-router-dom";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "/src/components/dashboard/DashboardHeader";
+import { useAuth } from "../context/AuthContext";
 
 export default function BookingDetails() {
   const { state } = useLocation();
@@ -11,6 +12,7 @@ export default function BookingDetails() {
   const booking = state?.booking;
   const invoiceRef = useRef(null);
   const [downloading, setDownloading] = useState(false);
+  const {currentUser} = useAuth();
 
   if (!booking) {
     return (
@@ -264,7 +266,8 @@ export default function BookingDetails() {
                             <td style={{ fontWeight: 600 }}>{t.name}</td>
                             <td>{t.age}</td>
                             <td>{t.phone}</td>
-                            <td>{t.userEmail || localStorage.getItem("") ||  "N/A"}</td>
+                            {/* <td>{t.userEmail || localStorage.getItem("") ||  "N/A"}</td> */}
+                            <td>{t.userEmail || currentUser?.email}</td>
                           </tr>
                         ))}
                       </tbody>

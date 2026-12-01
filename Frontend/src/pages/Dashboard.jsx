@@ -14,25 +14,20 @@ export default function Dashboard() {
     isLoggedIn,
     openAuthModal,
   } = useAuth();
-
   const [recentBookings, setRecentBookings] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [upcomingTrip, setUpcomingTrip] = useState(null);
-
   //  Auth check
   useEffect(() => {
     window.scrollTo(0, 0);
-
     if (!isLoggedIn || !token) {
       openAuthModal("signin");
       navigate("/");
     }
   }, [isLoggedIn, token]);
-
   //  Fetch Data
   useEffect(() => {
     if (!currentUser) return;
-
     // Wishlist
     axios
       .get(`http://localhost:3000/wishlist/${currentUser._id}`, {
@@ -43,7 +38,6 @@ export default function Dashboard() {
         localStorage.setItem("wishlist", JSON.stringify(res.data));
       })
       .catch((err) => console.log("Wishlist error", err));
-
     // Bookings
     axios
       .get("http://localhost:3000/getBookings", {
@@ -53,16 +47,13 @@ export default function Dashboard() {
         const userBookings = res.data.filter(
           (booking) => booking.userEmail === currentUser.email
         );
-
         setRecentBookings(userBookings);
-
         if (userBookings.length > 0) {
           setUpcomingTrip(userBookings[0]);
         }
       })
       .catch((err) => console.log("Booking error", err));
   }, [currentUser, token]);
-
   //  Remove Wishlist
   const removeFromWishlist = async (packageId) => {
     try {
@@ -240,7 +231,6 @@ export default function Dashboard() {
                 ))
               )}
             </div>
-
           </div>
         </div>
       </div>

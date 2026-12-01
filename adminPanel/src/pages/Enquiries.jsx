@@ -32,16 +32,33 @@ export function Enquiries() {
 
   };
 
+  const sortEnquiries = (data) => {
+    return [...data].sort((a, b) => {
+      const statusA = (a.status || "new").toLowerCase();
+      const statusB = (b.status || "new").toLowerCase();
 
-  const filteredEnquiries = enquiries.filter((enquiry) => {
-    const name = enquiry.name || "";
-    const subject = enquiry.subject || enquiry.packageName || "";
+      // Priority order
+      const order = {
+        new: 1,
+        replied: 2,
+        closed: 3,
+      };
 
-    return (
-      name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      subject.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  });
+      return order[statusA] - order[statusB];
+    });
+  };
+
+  const filteredEnquiries = sortEnquiries(
+    enquiries.filter((enquiry) => {
+      const name = enquiry.name || "";
+      const subject = enquiry.subject || enquiry.packageName || "";
+
+      return (
+        name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        subject.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    })
+  );
 
   const fetchEnquiries = async () => {
     try {
@@ -61,15 +78,27 @@ export function Enquiries() {
   }, []);
 
   const updateStatus = async (status) => {
-    await axios.put(
-      `http://localhost:3000/updateEnquiryStatus/${selectedEnquiry._id}`,
-      { status }
+  if ((selectedEnquiry.status || "new").toLowerCase() === "closed") {
+    return; //already closed it does nothing
+  }
+
+  await axios.put(
+    `http://localhost:3000/updateEnquiryStatus/${selectedEnquiry._id}`,
+    { status }
+  );
+
+  alert("Marked as solved ✅");
+
+  const updateList = (list) =>
+    list.map((item) =>
+      item._id === selectedEnquiry._id ? { ...item, status } : item
     );
 
-    alert("Marked as solved ✅");
+  setContactEnquiries(updateList(contactEnquiries));
+  setPackageEnquiries(updateList(packageEnquiries));
 
-    await fetchEnquiries(); 
-  };
+  await fetchEnquiries();
+};
 
   return (
     <div className="space-y-6">
@@ -232,9 +261,15 @@ export function Enquiries() {
 
                 <button
                   onClick={() => updateStatus("closed")}
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg mt-4"
+                  disabled={(selectedEnquiry.status || "new").toLowerCase() === "closed"}
+                  className={`px-4 py-2 rounded-lg mt-4 ${(selectedEnquiry.status || "new").toLowerCase() === "closed"
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-green-600 hover:bg-green-700 text-white"
+                    }`}
                 >
-                  Mark as Solved
+                  {(selectedEnquiry.status || "new").toLowerCase() === "closed"
+                    ? "Already Closed"
+                    : "Mark as Solved"}
                 </button>
 
               </div>

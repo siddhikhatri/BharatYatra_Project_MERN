@@ -5,6 +5,7 @@ import axios from "axios";
 
 export default function EnquiryModal({ isOpen, onClose, packageData }) {
 
+  const [phoneError, setPhoneError] = useState("");
   const [formData, setFormData] = useState({
     packageId: "",
     packageName: "",
@@ -34,6 +35,14 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (name === "phone") {
+      if (value.length > 0 && !/^[789]/.test(value)) {
+        setPhoneError("Phone Number Should Start With 7,8, or 9");
+      }
+      else {
+        setPhoneError("");
+      }
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -43,17 +52,38 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
       alert("Please fill required fields");
       return;
     }
+    const selectedDate = new Date(formData.travelDate);
+
+    if (selectedDate < minDateObj) {
+      alert("Please select a date after tomorrow");
+      return;
+    }
+
+    if (phoneError) {
+      alert("Please Enter Valid Phone Number");
+      return;
+    }
 
     try {
       await axios.post("http://localhost:3000/packageEnquiryMail", formData);
       alert("Enquiry Sent Successfully ✅");
       onClose();
+      setPhoneError("");
     } catch (err) {
       alert("Failed to send enquiry ❌");
     }
   };
 
   if (!isOpen) return null;
+
+  const today = new Date();
+
+  // Day after tomorrow
+  const minDateObj = new Date();
+  minDateObj.setDate(today.getDate() + 2);
+
+  // Format YYYY-MM-DD
+  const minDate = minDateObj.toISOString().split("T")[0];
 
   return (
     <AnimatePresence>
@@ -90,7 +120,7 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
             <form onSubmit={handleSubmit} className="space-y-5">
 
 
-            
+
               {/* Name */}
               <div>
                 <label className="text-sm font-semibold">Full Name *</label>
@@ -110,12 +140,16 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
                 <input
                   type="tel"
                   name="phone"
-                  maxLength="10"
+                  maxLength={10}
+                  pattern="[0-9]*"
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full border-2 rounded-lg px-4 py-3 bg-gray-50"
                   required
                 />
+                {phoneError && (
+                  <p className="text-red-500 text-sm">{phoneError}</p>
+                )}
               </div>
 
               {/* Email */}
@@ -155,9 +189,13 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
                   name="travelDate"
                   value={formData.travelDate}
                   onChange={handleChange}
+                  min={minDate}
                   className="w-full border-2 rounded-lg px-4 py-3 bg-gray-50"
                   required
                 />
+                {/* <p className="text-xs text-gray-500 mt-1">
+                  Travel date must be at least 2 days from today
+                </p> */}
               </div>
 
               {/* Adults / Children */}
@@ -186,7 +224,7 @@ export default function EnquiryModal({ isOpen, onClose, packageData }) {
                 </div>
               </div>
 
-              
+
               {/* Message */}
               <div>
                 <label className="text-sm font-semibold">Message</label>

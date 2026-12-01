@@ -4,6 +4,7 @@ import { useState } from 'react';
 import axios from 'axios';
 
 export default function ContactUs() {
+  const [error,setError] = useState("");
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,12 +14,30 @@ export default function ContactUs() {
   });
 
   const handleChange = (e) => {
+    const {name, value }= e.target
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if(name === "phone")
+    {
+      if(value.length > 0 && !/^[789]/.test(value))
+      {
+        setError("Phone Number Must Start With 7,8,or 9")
+      }
+      else
+      {
+        setError("");
+      }
+    }
   };
 
   
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if(error)
+    {
+      alert("Please Fix Phone Number");
+      return;
+    }
 
     try {
       const res = await axios.post("http://localhost:3000/contactMail",formData);
@@ -32,6 +51,7 @@ export default function ContactUs() {
         subject: '',
         msg: '',
       });
+      setError("");
 
     } catch (error) {
       console.error("Error submitting enquiry:", error);
@@ -43,17 +63,17 @@ export default function ContactUs() {
     {
       icon: MapPin,
       title: 'Visit Us',
-      details: ['123 Travel Street, MG Road,', 'New Delhi, India - 110001'],
+      details: ['123 Travel Plaza, CG Road,', 'Ahmedabad, Gujarat - 382350'],
     },
     {
       icon: Phone,
       title: 'Call Us',
-      details: ['+91 98765 43210', '+91 11 2345 6789'],
+      details: ['+91 98765 43210'],
     },
     {
       icon: Mail,
       title: 'Email Us',
-      details: ['info@bharatyatra.com', 'bookings@bharatyatra.com'],
+      details: ['ksidhi0234@gmail.com'],
     },
     {
       icon: Clock,
@@ -104,7 +124,7 @@ export default function ContactUs() {
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="flex gap-4"
+                    className="flex gap-4 text-black"
                   >
                     <div className="w-14 h-14 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                       <Icon size={24} className="text-primary" />
@@ -112,7 +132,7 @@ export default function ContactUs() {
                     <div>
                       <h4 className="font-bold text-dark mb-2">{item.title}</h4>
                       {item.details.map((detail, i) => (
-                        <p key={i} className="text-gray-600 text-sm">
+                        <p key={i} className="text-gray-600 text-m">
                           {detail}
                         </p>
                       ))}
@@ -173,10 +193,15 @@ export default function ContactUs() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
+                    maxLength={10}
+                    pattern="[0-9]*"
                     placeholder="+91 98765 43210"
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-primary focus:outline-none transition-colors"
                     required
                   />
+                  {
+                    error && ( <p className="text-red-500 text-sm">{error} </p>)
+                  }
                 </div>
               </div>
 
@@ -234,7 +259,7 @@ export default function ContactUs() {
             className="rounded-2xl overflow-hidden h-96 shadow-lg"
           >
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3504.2819662374097!2d77.20118932346935!3d28.644800875695455!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd288c5b3b8d%3A0x4c4e4e4e4e4e4e4e!2s123%20MG%20Road!5e0!3m2!1sen!2sin!4v1234567890"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3671.8837276251575!2d72.555182373866!3d23.028041016126828!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e84f9f38dec53%3A0xf88c617eb48b0674!2sChimanlal%20Girdharlal%20Rd%2C%20Ahmedabad%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1776318489153!5m2!1sen!2sin"
               width="100%"
               height="100%"
               style={{ border: 0 }}
@@ -248,3 +273,4 @@ export default function ContactUs() {
     </div>
   );
 }
+

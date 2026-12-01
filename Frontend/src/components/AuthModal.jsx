@@ -183,20 +183,46 @@ export default function AuthModal({ isOpen, onClose, initialTab }) {
     }
 
     //  CALL BACKEND API
-    try {
-      const res = await axios.post("http://127.0.0.1:3000/addUserData", {
-        name,
-        email: signupEmail,
-        phone: phone,
-        password: signupPassword,
-      });
+    
+    // CALL BACKEND API
+    setIsSubmitting(true);
 
-      alert(res.data.message || "Registration Successful!");
-      setActiveTab("signin");
+    try {
+      const res = await axios.post(
+        "http://127.0.0.1:3000/addUserData",
+        {
+          name,
+          email: signupEmail,
+          phone,
+          password: signupPassword,
+        }
+      );
+
+      if (res.data.flag === 1) {
+        if (res.data.emailSent) {
+          alert("Registration Successful! Welcome email sent to your inbox 📧");
+        } else {
+          alert("Registration Successful! However, the welcome email could not be sent.");
+        }
+
+        setActiveTab("signin");
+
+      } else {
+        alert(res.data.msg || "Registration Failed");
+      }
 
     } catch (err) {
-      alert(err.response?.data?.message || "Registration Failed");
+      console.log("Signup frontend error:", err.response?.data || err.message);
+
+      alert(
+        err.response?.data?.msg ||
+        "Registration Failed. Please try again."
+      );
+
+    } finally {
+      setIsSubmitting(false);
     }
+
   };
 
 

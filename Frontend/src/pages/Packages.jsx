@@ -38,7 +38,7 @@ export default function Packages() {
 
   // Filter States
   const [filters, setFilters] = useState({
-    priceRange: [12499, 80000],
+    priceRange: [11000, 80000],
     daysMin: 1,
     daysMax: 30,
     nightsMin: 1,
@@ -141,7 +141,7 @@ export default function Packages() {
 
   const resetFilters = () => {
     setFilters({
-      priceRange: [12499, 80000],
+      priceRange: [11000, 80000],
       daysMin: 1,
       daysMax: 30,
       nightsMin: 1,
@@ -292,7 +292,7 @@ export default function Packages() {
                     <div>
                       <input
                         type="range"
-                        min="12499"
+                        min="11000"
                         max="80000"
                         step="1000"
                         value={filters.priceRange[0]}

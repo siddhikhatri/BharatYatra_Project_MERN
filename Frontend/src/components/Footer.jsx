@@ -90,7 +90,7 @@ export default function Footer() {
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <MapPin size={20} className="text-blue-400 flex-shrink-0 mt-1" />
-                <p className="text-gray-400">123 Travel Street, MG Road, New Delhi, India - 110001</p>
+                <p className="text-gray-400">123 Travel Plaza, CG Road,Ahmedabad, Gujarat - 382350</p>
               </div>
               <div className="flex items-center gap-3">
                 <Phone size={20} className="text-blue-400 flex-shrink-0" />
@@ -98,7 +98,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3">
                 <Mail size={20} className="text-blue-400 flex-shrink-0" />
-                <p className="text-gray-400">info@bharatyatra.com</p>
+                <p className="text-gray-400">ksidhi0234@gmail.com</p>
               </div>
             </div>
           </motion.div>
@@ -114,7 +114,7 @@ export default function Footer() {
             <p className="text-gray-400 text-sm">
               © 2026 Bharat Yatra. All rights reserved.
             </p>
-            <div className="flex items-center gap-4">
+            {/* <div className="flex items-center gap-4">
               <span className="text-gray-400 text-sm">We Accept</span>
               <div className="flex gap-3">
                 <div className="w-10 h-6 bg-gray-700 rounded flex items-center justify-center">
@@ -127,7 +127,7 @@ export default function Footer() {
                   UPI
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
         </motion.div>
       </div>

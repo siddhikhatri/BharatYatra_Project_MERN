@@ -438,6 +438,7 @@ app.put('/updateEnquiryStatus/:id', async (req, res) => {
   }
 });
 
+
 app.post('/addUserData', async (req, res) => {
   try {
     const { name, email, password, phone } = req.body;
@@ -445,70 +446,105 @@ app.post('/addUserData', async (req, res) => {
     const existingUser = await UserData.findOne({ email });
 
     if (existingUser) {
-      return res.json({ flag: 0, msg: "Email already exists" });
+      return res.status(409).json({
+        flag: 0,
+        msg: "Email already exists"
+      });
     }
-    //  HASH PASSWORD
+
+    // 1. Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    //  Save user with hashed password
+    // 2. Save user to database
     const newUser = await UserData.create({
       name,
       email,
       password: hashedPassword,
       phone
     });
-    //  Mail Transporter (same as yours)
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
+
+    // 3. Send welcome email separately
+    let emailSent = false;
+
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.gmail.com",
+        port: 587,
+        secure: false,
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
+
+      const mailOptions = {
+        from: `"BharatYatra" <${process.env.EMAIL_USER}>`,
+        to: newUser.email,
+        subject: "Welcome to BharatYatra 🌍✨",
+        html: `
+          <div style="font-family: Arial; padding: 20px;">
+            <h2 style="color:#2c3e50;">
+              Welcome to BharatYatra, ${newUser.name}! 🎉
+            </h2>
+
+            <p>
+              Thank you for joining <b>BharatYatra</b> –
+              your gateway to unforgettable travel experiences across India 🇮🇳
+            </p>
+
+            <p>
+              We're excited to help you explore amazing destinations,
+              discover curated packages, and plan your perfect journey.
+            </p>
+
+            <hr/>
+
+            <h3>✨ What you can do now:</h3>
+            <ul>
+              <li>Browse travel packages</li>
+              <li>Save your favorite trips ❤️</li>
+              <li>Book your next adventure</li>
+            </ul>
+
+            <p>
+              If you have any questions, feel free to reply to this email.
+              We're here to help!
+            </p>
+
+            <p>
+              Regards,<br/>
+              <b>BharatYatra Team</b>
+            </p>
+          </div>
+        `,
+      };
+
+      await transporter.sendMail(mailOptions);
+
+      emailSent = true;
+      console.log("Welcome email sent successfully:", newUser.email);
+
+    } catch (mailError) {
+      console.error("Welcome email failed:", mailError.message);
+    }
+
+    // 4. Signup is successful because user is saved
+    return res.status(201).json({
+      flag: 1,
+      msg: "Signup Successful",
+      emailSent: emailSent
     });
-    //  Send Welcome Email
-    const mailOptions = {
-      from: `"Bharat Yatra" <${process.env.EMAIL_FROM}>`,
-      to: newUser.email,
-      subject: "Welcome to BharatYatra 🌍✨",
-      html: `
-        <div style="font-family: Arial; padding: 20px;">
-          <h2 style="color:#2c3e50;">Welcome to BharatYatra, ${newUser.name}! 🎉</h2>
-        
-          <p style="font-size:16px;">
-            Thank you for joining <b>BharatYatra</b> – your gateway to unforgettable travel experiences across India 🇮🇳
-          </p>
-          <p>
-            We're excited to help you explore amazing destinations, discover curated packages, and plan your perfect journey.
-          </p>
-          <hr/>
-          <h3>✨ What you can do now:</h3>
-          <ul>
-            <li>Browse travel packages</li>
-            <li>Save your favorite trips ❤️</li>
-            <li>Book your next adventure</li>
-          </ul>
-          <p style="margin-top:20px;">
-            If you have any questions, feel free to reply to this email. We're here to help!
-          </p>
-          <p style="margin-top:30px;">
-            Regards,<br/>
-            <b>BharatYatra Team</b>
-          </p>
-        </div>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-
-    res.json({ flag: 1, msg: "Signup Successful" });
 
   } catch (err) {
-    console.log("Signup error:", err);
-    res.status(500).json({ flag: 0, msg: "Error occurred" });
+    console.error("Signup error:", err);
+
+    return res.status(500).json({
+      flag: 0,
+      msg: "Error occurred during registration"
+    });
   }
 });
+
 
 // Get user by email
 app.get('/getUserDataByEmail/:email', async (req, res) => {
@@ -1029,7 +1065,7 @@ app.post('/addPackageDetailsDynamic', async (req, res) => {
     if (req.files && req.files.image) {
       const image = req.files.image;
       imageName = image.name;
-      await image.mv("public/Images/" + imageName);
+      await image.mv("public/Images/" + imageName); 
     }
 
     // Gallery images
