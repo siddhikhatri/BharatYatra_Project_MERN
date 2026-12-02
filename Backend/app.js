@@ -1514,6 +1514,35 @@ app.get("/getUserData", async (req, res) => {
   }
 });
 
+app.delete("/deleteUser/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Use the SAME User model used in your getUserData API
+    const deletedUser = await UserData.findByIdAndDelete(id);
+
+    if (!deletedUser) {
+      return res.status(404).json({
+        success: false,
+        msg: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      msg: "User deleted successfully",
+    });
+
+  } catch (error) {
+    console.error("Delete user error:", error);
+
+    return res.status(500).json({
+      success: false,
+      msg: "Error deleting user",
+    });
+  }
+});
+
 
 app.get("/getUserData/:id", async (req, res) => {
   try {
