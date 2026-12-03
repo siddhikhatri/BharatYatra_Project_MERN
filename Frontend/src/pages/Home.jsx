@@ -309,6 +309,7 @@ export default function Home() {
                   whileHover={{ y: -10 }}
                   className="group min-w-[280px] md:min-w-[320px] lg:min-w-[300px] 
                  h-[380px] relative rounded-2xl overflow-hidden shadow-xl cursor-pointer"
+                 
                   onClick={() => navigate(`/packages?destination=${dest.name}`)}
                 >
                   {/* Image */}
